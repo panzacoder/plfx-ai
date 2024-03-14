@@ -6,7 +6,7 @@ import { createThread } from '@/server/openai/thread'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-export function SavedThreads({ assistantId }) {
+export function ThreadSelector({ assistantId }) {
   const router = useRouter()
   const [thread, setThread] = useThread(assistantId)
 
