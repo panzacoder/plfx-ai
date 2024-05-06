@@ -21,7 +21,7 @@ http.route({
         status: 200
       })
     } else {
-      return new Response('Webhook Error', {
+      return new Response('Webhook Error - Stripe', {
         status: 400
       })
     }
@@ -45,8 +45,6 @@ http.route({
         }
       })
 
-      console.log(result.data)
-
       switch (result.type) {
         case 'user.created':
           await ctx.runMutation(internal.users.createUser, {
@@ -55,6 +53,11 @@ http.route({
             name: `${result.data.first_name} ${result.data.last_name}`,
             profileImage: result.data.image_url
           })
+
+          const customerId = await ctx.runAction(internal.stripe.createCustomer)
+
+          await ctx.runAction(internal.stripe.startTrial, { customerId })
+
           break
         case 'user.updated':
           await ctx.runMutation(internal.users.updateUser, {
@@ -70,7 +73,7 @@ http.route({
       })
     } catch (err) {
       console.error(err)
-      return new Response('Webhook Error', {
+      return new Response('Webhook Error - Clerk', {
         status: 400
       })
     }
