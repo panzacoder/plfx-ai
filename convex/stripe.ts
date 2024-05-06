@@ -13,17 +13,63 @@ type Metadata = {
 
 const API_VERSION = '2024-04-10'
 
+export const createCustomer = internalAction({
+  handler: async (ctx, args) => {
+    const user = await ctx.auth.getUserIdentity()
+
+    const stripe = new Stripe(process.env.STRIPE_KEY!, {
+      apiVersion: API_VERSION
+    })
+
+    const customer = await stripe.customers.create({
+      email: user.email,
+      name: user.name,
+      phone: user.phoneNumber,
+      metadata: {
+        userId: user.subject
+      }
+    })
+
+    return customer.id
+  }
+})
+
+export const startTrial = internalAction({
+  args: { customerId: v.string() },
+  handler: async (ctx, args) => {
+    const stripe = new Stripe(process.env.STRIPE_KEY, {
+      apiVersion: API_VERSION
+    })
+
+    const trialSubscription = await stripe.subscriptions.create({
+      customer: args.customerId,
+      items: [{ price: process.env.STRIPE_MONTHLY }],
+      trial_period_days: 7,
+      payment_settings: {
+        save_default_payment_method: 'on_subscription'
+      },
+      trial_settings: {
+        end_behavior: {
+          missing_payment_method: 'pause'
+        }
+      }
+    })
+
+    return trialSubscription.id
+  }
+})
+
 export const pay = action({
   args: {},
   handler: async (ctx) => {
     const user = await ctx.auth.getUserIdentity()
 
     if (!user) {
-      throw new Error('you must be logged in to subscribe')
+      throw new Error('you must be logged in to purchase')
     }
 
     if (!user.emailVerified) {
-      throw new Error('you must have a verified email to subscribe')
+      throw new Error('you must have a verified email to purchase')
     }
 
     const domain = process.env.HOSTING_URL ?? 'http://localhost:3000'

@@ -36,18 +36,17 @@ export const createUser = internalMutation({
     profileImage: v.string()
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
+    const existingUser = await ctx.db
       .query('users')
       .withIndex('by_userId', (q) => q.eq('userId', args.userId))
       .first()
 
-    if (user) return
+    if (existingUser) return existingUser
 
-    await ctx.db.insert('users', {
+    const newUser = await ctx.db.insert('users', {
       email: args.email,
       userId: args.userId,
       profileImage: args.profileImage,
-      credits: FREE_CREDITS,
       name: args.name
     })
   }
