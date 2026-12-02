@@ -3,11 +3,17 @@
   "author": "Jake Hebert",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.1.18",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "turbo run next:dev convex:dev --ui tui",
+    "next:dev": "next dev",
+    "next:build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check-types": "tsc --noEmit",
+    "convex:dev": "convex dev",
+    "convex:build": "convex deploy",
+    "convex:setup": "convex dev --until-success"
   },
   "dependencies": {
     "@clerk/clerk-react": "^5.0.1",
@@ -49,6 +55,7 @@
     "prettier": "^3.2.5",
     "prettier-plugin-tailwindcss": "^0.5.13",
     "tailwindcss": "^3.4.3",
+    "turbo": "^2.0.7",
     "typescript": "^5.4.3",
     "typescript-eslint": "^7.8.0"
   }

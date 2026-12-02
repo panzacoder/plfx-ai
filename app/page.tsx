@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { getAssistants } from '@/server/openai/assistant'
 
@@ -6,15 +5,6 @@ async function Home() {
   const assistants = await getAssistants()
   return (
     <main className="bg-myBg flex min-h-screen  flex-col ">
-      <div
-        id="header"
-        className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-2 py-4 text-white md:px-8  "
-      >
-        <div className="flex items-center gap-2">
-          <Image src="/assistant.svg" height={50} width={50} alt="logo" />
-          <h6 className="  text-3xl font-semibold"> Open Custom GPT </h6>
-        </div>
-      </div>
       <div className=" flex max-w-3xl flex-col gap-5 px-2 py-6 text-gray-800 md:px-8">
         <div className=" flex flex-wrap gap-4">
           {assistants.map((assistant) => (

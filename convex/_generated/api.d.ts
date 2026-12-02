@@ -19,6 +19,10 @@ import type * as http from "../http.js";
 import type * as stripe from "../stripe.js";
 import type * as users from "../users.js";
 import type * as util from "../util.js";
+import type * as validators_aiProviders from "../validators/aiProviders.js";
+import type * as validators_assistants from "../validators/assistants.js";
+import type * as validators_organizations from "../validators/organizations.js";
+import type * as validators_users from "../validators/users.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -34,6 +38,10 @@ declare const fullApi: ApiFromModules<{
   stripe: typeof stripe;
   users: typeof users;
   util: typeof util;
+  "validators/aiProviders": typeof validators_aiProviders;
+  "validators/assistants": typeof validators_assistants;
+  "validators/organizations": typeof validators_organizations;
+  "validators/users": typeof validators_users;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,

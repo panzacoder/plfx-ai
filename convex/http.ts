@@ -32,6 +32,7 @@ http.route({
   path: '/clerk',
   method: 'POST',
   handler: httpAction(async (ctx, request) => {
+    console.log('Clerk Webhook received')
     const payloadString = await request.text()
     const headerPayload = request.headers
 
@@ -50,17 +51,20 @@ http.route({
       switch (result.type) {
         case 'user.created':
           await ctx.runMutation(internal.users.createUser, {
+            tokenId: result.data.id,
             email: result.data.email_addresses[0]?.email_address,
-            userId: result.data.id,
-            name: `${result.data.first_name} ${result.data.last_name}`,
-            profileImage: result.data.image_url
+            firstName: result.data.first_name,
+            lastName: result.data.last_name,
+            profileImageUrl: result.data.image_url
           })
           break
         case 'user.updated':
           await ctx.runMutation(internal.users.updateUser, {
-            userId: result.data.id,
-            profileImage: result.data.image_url,
-            name: `${result.data.first_name} ${result.data.last_name}`
+            tokenId: result.data.id,
+            email: result.data.email_addresses[0]?.email_address,
+            firstName: result.data.first_name,
+            lastName: result.data.last_name,
+            profileImageUrl: result.data.image_url
           })
           break
       }
